@@ -1,0 +1,29 @@
+# dependencies
+node_modules/
+*/node_modules/
+
+# build output
+dist/
+dist-electron/
+build/
+out/
+release/
+win-unpacked/
+*.asar
+*.exe
+*.blockmap
+_pack/tmp/
+
+# logs and captures
+*.log
+npm-debug.log*
+
+# editor / os
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+
+# secrets
+.env
+.env.*

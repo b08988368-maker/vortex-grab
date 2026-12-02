@@ -1,0 +1,9 @@
+{
+  "name": "vortex-grab",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "npm --prefix desktop run dev",
+    "start": "npm --prefix backend run build && npm --prefix desktop run start"
+  }
+}

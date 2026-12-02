@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>VortexGrab</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="header">
+      <span class="brand">
+        <span class="brand-mark">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3v11m0 0 4.5-4.5M12 14l-4.5-4.5" stroke="#0A0B0D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M5 19h14" stroke="#0A0B0D" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-name">VortexGrab</span>
+        <span class="brand-badge">AMG</span>
+      </span>
+      <span id="statusPill" class="status status-offline">
+        <span class="dot"></span><span id="statusText">Offline</span>
+      </span>
+    </header>
+
+    <section class="section">
+      <div class="pagebar">
+        <span class="pagebar-mark">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2.2"/>
+            <path d="M4 12h16M12 4c2.2 2.4 3.3 5 3.3 8s-1.1 5.6-3.3 8c-2.2-2.4-3.3-5-3.3-8S9.8 6.4 12 4Z" stroke="currentColor" stroke-width="1.7"/>
+          </svg>
+        </span>
+        <span class="pagebar-txt">
+          <span id="activePageLabel" class="pagebar-host mono">no active tab</span>
+          <span id="activeTitleLabel" class="pagebar-title">&nbsp;</span>
+        </span>
+        <button id="grabTabBtn" class="btn-tab" type="button" title="Grab every stream on the page you are looking at">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3v11m0 0 4.5-4.5M12 14l-4.5-4.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M5 19h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+          Grab Page
+        </button>
+      </div>
+
+      <div class="bar">
+        <input id="urlInput" type="text" placeholder="Paste URL or magnet:..." spellcheck="false" />
+        <button id="grabBtn" class="btn">Grab</button>
+      </div>
+      <div id="pasteResult"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <span class="section-title">Detected Streams on This Tab</span>
+        <span class="count" id="tabCount">0</span>
+      </div>
+      <div id="tabMediaList" class="list"></div>
+      <button id="forceGrab" class="btn btn-force" type="button">Force Scan &amp; Grab Tab</button>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <span class="section-title">Active / Recent Downloads</span>
+        <span class="count" id="dlCount">0</span>
+      </div>
+      <div id="activeStrip" class="active-strip" hidden></div>
+      <div id="downloadsList" class="list"></div>
+    </section>
+
+    <footer class="footer">
+      <label class="toggle" title="Show the floating grab pill on video pages">
+        <input id="toggleFloating" type="checkbox" />
+        <span>Pill</span>
+      </label>
+      <label class="toggle" title="Intercept .torrent links and magnet clicks">
+        <input id="toggleTorrents" type="checkbox" checked />
+        <span>Torrents</span>
+      </label>
+      <label class="toggle" title="Hand browser downloads to VortexGrab automatically">
+        <input id="toggleIntercept" type="checkbox" checked />
+        <span>Auto-Intercept</span>
+      </label>
+      <button id="resetPill" class="btn-xs" type="button" title="Show the floating pill again on this site">
+        Show Pill
+      </button>
+    </footer>
+
+    <div id="toast" class="toast"></div>
+    <script src="popup.js"></script>
+  </body>
+</html>
