@@ -1,0 +1,314 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    @apply bg-canvas text-ink antialiased select-none;
+    font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    font-size: 13.5px;
+  }
+
+  input,
+  button {
+    font-family: inherit;
+  }
+
+  ::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2a2a2e;
+    border-radius: 8px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3f3f46;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+}
+
+@layer components {
+  /* Hairline-bordered surface, the only "card" primitive we use. */
+  .surface {
+    @apply rounded-lg border border-line bg-surface;
+  }
+  .surface-flat {
+    @apply rounded-lg border border-line bg-canvas;
+  }
+
+  .input {
+    @apply w-full rounded-md border border-line bg-elevated px-3 py-[8px] text-[13px]
+      text-ink placeholder:text-muted focus:outline-none focus:border-accent
+      focus:ring-1 focus:ring-accent/40 transition-colors;
+  }
+
+  /* AMG performance button: titanium on matte carbon, crimson glow on hover. */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-md bg-ink px-3 py-[8px]
+      text-[13px] font-semibold text-canvas transition active:scale-[0.98]
+      hover:bg-white hover:shadow-[0_0_16px_-4px_rgba(239,35,60,0.45)]
+      disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:shadow-none;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-md border border-line
+      bg-elevated px-3 py-[8px] text-[13px] font-medium text-ink transition
+      hover:bg-elevatedHover disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1
+      text-[12px] text-sub transition hover:bg-elevatedHover hover:text-ink;
+  }
+
+  .mono {
+    font-family: ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .status-dot {
+    @apply inline-block h-[6px] w-[6px] rounded-full;
+  }
+}
+
+@layer utilities {
+  .app-drag {
+    -webkit-app-region: drag;
+  }
+  .app-no-drag {
+    -webkit-app-region: no-drag;
+  }
+  /* Indeterminate shimmer for active progress bars. */
+  .shimmer {
+    background-image: linear-gradient(
+      100deg,
+      rgba(255, 255, 255, 0) 20%,
+      rgba(255, 255, 255, 0.45) 50%,
+      rgba(255, 255, 255, 0) 80%
+    );
+    background-size: 200% 100%;
+    animation: vortex-shimmer 1.6s linear infinite;
+    pointer-events: none;
+  }
+
+  .clamp-1 {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Offscreen rows skip layout and paint entirely. `contain-intrinsic-size`
+     keeps the scrollbar stable while the row is unrendered, so a long
+     completed list costs almost nothing until it scrolls into view. */
+  .card-cv {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 92px;
+  }
+
+  /* Numeric readouts that should not jitter as digits change. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+  }
+
+  /* --- Matte AMG Magno helpers -------------------------------------------- */
+  /* Subtle matte diagonal carbon weave for headers / telemetry bars. */
+  .amg-carbon-bar {
+    background-image: repeating-linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.022) 0px,
+        rgba(255, 255, 255, 0.022) 1px,
+        transparent 1px,
+        transparent 5px
+      ),
+      repeating-linear-gradient(
+        45deg,
+        rgba(255, 255, 255, 0.012) 0px,
+        rgba(255, 255, 255, 0.012) 1px,
+        transparent 1px,
+        transparent 7px
+      );
+  }
+  /* High-speed laser sweep over active progress fills. */
+  .amg-shimmer {
+    background-image: linear-gradient(
+      95deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.55) 50%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: vortex-shimmer 0.95s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    pointer-events: none;
+  }
+  /* Crimson ambient border + glow for the actively downloading card.
+     The glow lives on a pseudo-element so only `opacity` animates — a
+     box-shadow keyframe would repaint the whole card every frame. */
+  .amg-card-active {
+    border-color: rgba(239, 35, 60, 0.45);
+    position: relative;
+  }
+  .amg-card-active::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgba(239, 35, 60, 0.32), 0 0 26px -8px rgba(239, 35, 60, 0.55);
+    animation: amg-glow 2.4s ease-in-out infinite;
+    will-change: opacity;
+  }
+
+  /* Progress fill: transform-only, so a 350 ms tick never triggers layout. */
+  .progress-track {
+    contain: strict;
+  }
+  .progress-fill {
+    position: absolute;
+    inset: 0;
+    transform-origin: left center;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s linear;
+    will-change: transform;
+  }
+  .progress-fill-active {
+    position: absolute;
+    overflow: hidden;
+  }
+
+  /* Active racing progress bars: diagonal white stripes over the crimson fill. */
+  .amg-stripes {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.16) 0px,
+      rgba(255, 255, 255, 0.16) 6px,
+      transparent 6px,
+      transparent 14px
+    );
+    background-size: 28px 100%;
+    animation: amg-stripes 0.55s linear infinite;
+  }
+
+  /* White-hot sweep riding the leading edge of a progress fill.
+     Static shadow instead of a per-frame `filter`, which re-rasterises. */
+  .amg-laser {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 40%;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.75) 60%,
+      rgba(255, 107, 122, 0.9) 100%
+    );
+    box-shadow: 0 0 6px rgba(239, 35, 60, 0.55);
+    animation: amg-laser 1.05s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    pointer-events: none;
+    will-change: transform;
+  }
+}
+
+@keyframes vortex-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* --- AMG Performance keyframes --------------------------------------------- */
+
+/* Slow ambient breathing for the crimson underglow while downloads run. */
+@keyframes amg-breathe {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+/* Racing stripes drift for active progress fills. */
+@keyframes amg-stripes {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 28px 0;
+  }
+}
+
+/* One-directional laser sweep across a fill. */
+@keyframes amg-laser {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+/* Breathing crimson glow on the actively downloading card (opacity only). */
+@keyframes amg-glow {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Outer turbine ring: slow clockwise. */
+@keyframes amg-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Inner turbine ring: counter-rotating. */
+@keyframes amg-spin-rev {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+/* Respect the OS setting: kill looping decoration, keep state legible. */
+@media (prefers-reduced-motion: reduce) {
+  .amg-stripes,
+  .amg-laser,
+  .amg-card-active::after,
+  .amg-shimmer,
+  .shimmer {
+    animation: none !important;
+  }
+  .progress-fill {
+    transition: none;
+  }
+}
